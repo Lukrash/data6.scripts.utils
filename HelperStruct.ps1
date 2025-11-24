@@ -49,10 +49,21 @@ $filePath = Join-Path -Path $subFolderController -ChildPath $fileName
 
 if (-not (Test-Path $filePath)) {
     $content = @"
+using ${ApiName}.Business.${Name}.Abstract;
+
 namespace ${ApiName}.Controllers.${Name}
 {
     public class ${Name}Controller : BaseController
-    { 
+    {
+        private readonly ILogger<${Name}Controller> logger;
+        private readonly I${Name}Provider provider;
+
+        public ${Name}Controller(I${Name}Provider provider,
+            ILogger<${Name}Controller> logger)
+        {
+            this.provider = provider;
+            this.logger = logger;
+        }
     }
 }
 "@
@@ -65,11 +76,22 @@ $filePathPro = Join-Path -Path $subFolderProvider -ChildPath $fileNameProvider
 if (-not (Test-Path $filePathPro)) {
         $content = @"
 using ${ApiName}.Business.${Name}.Abstract;
+using ${ApiName}.Services.${Name}.Abstract;
 
 namespace ${ApiName}.Business.${Name}
 {
     public class ${Name}Provider : I${Name}Provider 
     {
+        private readonly I${Name}Service service;
+        private readonly IConfiguration config;
+        private readonly ILogger<${Name}Provider> logger;
+
+        public ${Name}Provider(I${Name}Service service, IConfiguration config, ILogger<${Name}Provider> logger)
+        {
+            this.service = service;  
+            this.config = config;
+            this.logger = logger;
+        }
     }
 }
 "@
